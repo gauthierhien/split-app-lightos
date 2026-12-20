@@ -1,0 +1,102 @@
+package com.gauthierhien.split
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.gauthierhien.split.model.Person
+import com.gauthierhien.split.store.FileIo
+import com.gauthierhien.split.store.Repository
+import com.thelightphone.sdk.EntryPoint
+import com.thelightphone.sdk.LightEntryPoint
+import com.thelightphone.sdk.LightFileShare
+import com.thelightphone.sdk.SealedLightContext
+import com.thelightphone.toolmanager.ClientLeafNode
+import com.thelightphone.toolmanager.ClientToolManifest
+import com.thelightphone.toolmanager.FileBrowserSpec
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+@EntryPoint
+object SplitEntryPoint : LightEntryPoint {
+    /** Folder under files/shared that holds the tool's data (one segment: the Tool Manager rejects slashes). */
+    const val DATA_DIR = Repository.DIR
+
+    override fun getToolManagerManifest(): ClientToolManifest =
+        ClientToolManifest(
+            title = "Split",
+            roots = listOf(
+                ClientLeafNode(
+                    FileBrowserSpec(
+                        label = "Split",
+                        path = DATA_DIR,
+                        headerText = "Your shared expenses. Nothing leaves the phone except through these backups.",
+                    ),
+                    canBeBackedUp = true,
+                ),
+            ),
+        )
+
+    override suspend fun onToolManagerDataUpdate() {
+        SplitApp.current()?.repo?.reload()
+    }
+}
+
+/** LightFileShare writes through a temporary file and an atomic rename. */
+private class FileShareIo(private val share: LightFileShare) : FileIo {
+    override fun read(path: String): String? = share.read(path) { it.readText() }
+    override fun write(path: String, text: String) = share.writeBytes(path, text.toByteArray(Charsets.UTF_8))
+    override fun delete(path: String) {
+        share.delete(path)
+    }
+}
+
+/**
+ * Which of the two people this phone is (spec 4). Kept in the tool's DataStore, never in
+ * files/shared, so a backup restored on the other phone doesn't swap it. A until a pairing
+ * says otherwise (S3).
+ */
+class Identity(private val dataStore: DataStore<Preferences>, scope: CoroutineScope) {
+    private val _me = MutableStateFlow(Person.A)
+    val me: StateFlow<Person> = _me.asStateFlow()
+
+    init {
+        scope.launch { _me.value = parse(dataStore.data.first()[ME]) }
+    }
+
+    suspend fun set(person: Person) {
+        dataStore.edit { it[ME] = if (person == Person.A) "a" else "b" }
+        _me.value = person
+    }
+
+    private fun parse(value: String?) = if (value == "b") Person.B else Person.A
+
+    private companion object {
+        val ME = stringPreferencesKey("me")
+    }
+}
+
+/** The one repository of the tool, shared by every screen. */
+class SplitApp private constructor(context: SealedLightContext) {
+    val repo = Repository(FileShareIo(context.fileShare))
+
+    /** Work that outlives a screen. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    val identity = Identity(context.dataStore, scope)
+
+    companion object {
+        @Volatile private var instance: SplitApp? = null
+
+        fun current(): SplitApp? = instance
+
+        fun get(context: SealedLightContext): SplitApp =
+            instance ?: synchronized(this) { instance ?: SplitApp(context).also { instance = it } }
+    }
+}

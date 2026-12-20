@@ -111,7 +111,7 @@ Composants natifs du SDK en priorité (`LightTopBar`, `LightBottomBar`, `LightTe
 
 ### 6.1 Flux (écran initial)
 
-- `LightTopBar` : « Split ».
+- `LightTopBar` : « Split ». Les noms valent « Me » et « Other » tant qu'on ne les a pas réglés.
 - En tête, la balance en grand (règle 6), ou « You're even. ».
 - Une ligne par entrée : libellé et montant ; en dessous en gris, la date courte et « You paid, 50/50 », « Alex paid, for you », « You repaid Alex ». Toucher ouvre l'édition.
 - `LightBottomBar` : engrenage (`SETTINGS`) à gauche, `SETTLE` au centre (règle 7), `+` à droite.
@@ -121,12 +121,12 @@ Composants natifs du SDK en priorité (`LightTopBar`, `LightBottomBar`, `LightTe
 ### 6.2 Ajout et édition
 
 - Titre « New Expense » ou « Expense ». Champs : `Amount`, `Label`, `Paid by: You / Alex` (toucher bascule), `Split: 50/50 / For the other` (toucher bascule), `Date` (sélecteur de date de Countdowns).
-- Montant : pavé numérique propre au tool, repris de Subscriptions (décision de Gauthier, 20 décembre 2026). Libellé : clavier LP3 embarqué (`LightEmbeddedLp3Keyboard`, comme l'ajout de Shopping List).
+- Montant : pavé numérique propre au tool, repris de Subscriptions (décision de Gauthier, 20 décembre 2026). Libellé : éditeur de texte LightOS (`editText`), comme les champs texte de Subscriptions : il n'y a pas d'auto-complétion, donc pas besoin du clavier embarqué. Chaque champ ouvre son écran (pavé, éditeur, grille du mois) ; Paid by et Split basculent au toucher. Le pavé s'ouvre de lui-même à l'ajout d'une dépense.
 - Barre : `CANCEL` / `SAVE` à l'ajout ; `TRASH` / `SAVE` à l'édition (confirmation « Delete this expense? »).
 
 ### 6.3 Remboursement
 
-- Titre « Settle Up ». « Sam pays Alex », `Amount` pré-rempli, `Date`. Barre `CANCEL` / `SAVE`. Éditer un remboursement rouvre cet écran.
+- Titre « Settle Up ». `From: Sam`, `To: You` (toucher l'un ou l'autre les inverse), `Amount` pré-rempli, `Date`. Barre `CANCEL` / `SAVE`. Éditer un remboursement rouvre cet écran.
 
 ### 6.4 Réglages
 

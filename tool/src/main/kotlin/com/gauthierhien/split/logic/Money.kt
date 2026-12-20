@@ -46,3 +46,30 @@ object Money {
 
     private val AMOUNT = Regex("^\\d{1,6}(\\.\\d{0,2})?$")
 }
+
+/**
+ * What the keypad has typed so far (from Subscriptions): digits, one point, two decimals at
+ * most, six digits before the point (up to [Entry.MAX_AMOUNT]).
+ */
+data class AmountEntry(val text: String = "") {
+    fun type(key: Char): AmountEntry {
+        val point = text.indexOf('.')
+        return when {
+            key == '.' -> when {
+                point >= 0 -> this
+                text.isEmpty() -> copy(text = "0.")
+                else -> copy(text = "$text.")
+            }
+            !key.isDigit() -> this
+            point >= 0 && text.length - point - 1 >= 2 -> this
+            point < 0 && text.length >= 6 -> this
+            text == "0" -> copy(text = key.toString())
+            else -> copy(text = text + key)
+        }
+    }
+
+    fun erase() = copy(text = text.dropLast(1))
+
+    /** Hundredths, or null while the amount isn't valid (empty, zero). */
+    val cents: Long? get() = Money.parse(text)
+}
