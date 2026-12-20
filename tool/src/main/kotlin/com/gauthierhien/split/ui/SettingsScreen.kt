@@ -41,8 +41,8 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Ap
             )
             ScrollColumn(Modifier.weight(1f).swipeBack { goBack() }) {
                 Column(verticalArrangement = Arrangement.spacedBy(0.4f.gridUnitsAsDp())) {
-                    NameField("Me", me, data.name(me))
-                    NameField("Other", me.other, data.name(me.other))
+                    NameField("Me", me, data.nameFor(me, me))
+                    NameField("Other", me.other, data.nameFor(me.other, me))
                     ValueField("Currency", data.currency) { pickCurrency(data.currency) }
                     ValueField("Sharing", if (sharing is ShareStatus.Off) "Off" else "On") { navigateTo({ ShareScreen(it) }) }
                 }

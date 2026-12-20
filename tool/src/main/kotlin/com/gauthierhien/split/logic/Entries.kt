@@ -29,14 +29,14 @@ object Entries {
 
     /** "You paid, 50/50", "Sam paid, for you", "You repaid Sam" (spec 6.1). */
     fun detail(data: SplitData, entry: Entry, me: Person): String {
-        val payer = if (entry.payer == me) "You" else data.name(entry.payer)
+        val payer = if (entry.payer == me) "You" else data.nameFor(entry.payer, me)
         if (entry.kind == Kind.TRANSFER) {
-            val to = if (entry.payer == me) data.name(me.other) else "you"
+            val to = if (entry.payer == me) data.nameFor(me.other, me) else "you"
             return "$payer repaid $to"
         }
         val split = when {
             entry.split == Split.HALF -> "50/50"
-            entry.payer == me -> "for ${data.name(me.other)}"
+            entry.payer == me -> "for ${data.nameFor(me.other, me)}"
             else -> "for you"
         }
         return "$payer paid, $split"

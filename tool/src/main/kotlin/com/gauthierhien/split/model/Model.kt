@@ -83,6 +83,17 @@ data class SplitData(
     fun name(person: Person): String =
         people.firstOrNull { it.id == person }?.name ?: DEFAULT_PEOPLE.first { it.id == person }.name
 
+    /**
+     * The name to show on the phone of [me]. A name nobody set (date 0) reads from that phone's
+     * side: "Me" for its own person, "Other" for the other one. Otherwise the phone that scanned
+     * a code would read "You owe Me" until someone sets the names.
+     */
+    fun nameFor(person: Person, me: Person): String {
+        val info = people.firstOrNull { it.id == person }
+        if (info != null && info.nameAt > 0) return info.name
+        return if (person == me) "Me" else "Other"
+    }
+
     companion object {
         const val VERSION = 1
         const val DEFAULT_CURRENCY = "EUR"
