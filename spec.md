@@ -77,7 +77,7 @@ Une entrée (`Entry`) :
 |---|---|---|
 | `id` | UUID (texte) | Généré à la création. |
 | `kind` | `expense` ou `transfer` | `transfer` = remboursement. |
-| `label` | texte | Facultatif, une ligne, espaces de bord retirés, 60 caractères au plus. Vide : « Expense » ou « Repayment » à l'affichage. |
+| `label` | texte | Facultatif, une ligne, espaces de bord retirés, 60 caractères au plus. Vide : « Expense » (ou « Repayment » pour un remboursement) à l'affichage (décision de Gauthier, 20 décembre 2026). |
 | `amountCents` | entier | Strictement positif, au plus 99 999 999 (999 999,99). |
 | `payer` | `a` ou `b` | Qui a payé (pour un `transfer` : qui rembourse). |
 | `split` | `half` ou `full` | `full` = entièrement pour l'autre. Toujours `full` pour un `transfer`. |
@@ -94,7 +94,7 @@ Propre à chaque téléphone, dans le DataStore du tool (jamais dans `files/shar
 2. Dépense `half` payée par X : l'autre doit à X la moitié du montant.
 3. Dépense `full` payée par X : l'autre doit à X tout le montant.
 4. Remboursement de X à Y : compté comme une dépense `full` payée par X (la dette de X envers Y baisse d'autant).
-5. Affichage : arrondi au centime le plus proche, demi-centime vers le haut. Une balance de moins d'un centime en valeur absolue s'affiche « You're even. ».
+5. Affichage : la valeur absolue est tronquée au centime (un demi-centime ne s'affiche pas), si bien qu'une balance de moins d'un centime s'affiche « You're even. » et qu'un remboursement du montant affiché la solde toujours. Corrigé le 20 décembre 2026 : l'arrondi au plus proche laissait un demi-centime qui s'inversait après remboursement.
 6. Phrase de balance à la première personne : « Alex owes you $12.00 », « You owe Alex $12.00 », avec les noms réglés.
 7. `SETTLE` n'apparaît que si la balance est d'au moins un centime ; il pré-remplit le remboursement avec le débiteur comme payeur et le montant arrondi.
 8. Un remboursement supérieur à la dette est accepté : la balance s'inverse.
@@ -121,7 +121,7 @@ Composants natifs du SDK en priorité (`LightTopBar`, `LightBottomBar`, `LightTe
 ### 6.2 Ajout et édition
 
 - Titre « New Expense » ou « Expense ». Champs : `Amount`, `Label`, `Paid by: You / Alex` (toucher bascule), `Split: 50/50 / For the other` (toucher bascule), `Date` (sélecteur de date de Countdowns).
-- Saisie du montant et du libellé au clavier LP3 embarqué (`LightEmbeddedLp3Keyboard`, comme l'ajout de Shopping List). À vérifier en S2 : disposition numérique du clavier embarqué, sinon pavé numérique propre au tool.
+- Montant : pavé numérique propre au tool, repris de Subscriptions (décision de Gauthier, 20 décembre 2026). Libellé : clavier LP3 embarqué (`LightEmbeddedLp3Keyboard`, comme l'ajout de Shopping List).
 - Barre : `CANCEL` / `SAVE` à l'ajout ; `TRASH` / `SAVE` à l'édition (confirmation « Delete this expense? »).
 
 ### 6.3 Remboursement
@@ -130,7 +130,7 @@ Composants natifs du SDK en priorité (`LightTopBar`, `LightBottomBar`, `LightTe
 
 ### 6.4 Réglages
 
-- `Me: Alex`, `Other: Sam` (ouvrent `editText`), `Currency: EUR` (liste courte : EUR, USD, GBP, CHF, CAD, AUD, JPY, puis les autres codes ISO), `Sharing: Off / On`.
+- `Me: Alex`, `Other: Sam` (ouvrent `editText`), `Currency: EUR` (liste courte : EUR, USD, GBP, CHF, CAD, AUD, puis les autres codes ISO à deux décimales ; les montants sont en centièmes, d'où l'exclusion des devises sans décimales comme le yen), `Sharing: Off / On`.
 
 ## 7. Partage à deux
 
@@ -164,7 +164,7 @@ Identique à Shopping List (spec 6.4) : à l'ouverture et au retour au premier p
 **Balance**
 - Étant donné une dépense 50/50 de 40,00 payée par moi, quand j'ouvre le flux, alors « Sam owes you €20.00 ».
 - Étant donné une dépense « For the other » de 15,00 payée par Sam, alors « You owe Sam €15.00 ».
-- Étant donné une dépense 50/50 de 0,01, alors la balance de 0,005 s'affiche « Sam owes you €0.01 » ; après un remboursement de 0,01 par Sam, « You're even. ».
+- Étant donné une dépense 50/50 de 0,03 payée par moi, alors la balance de 0,015 s'affiche « Sam owes you €0.01 » ; après un remboursement de 0,01 par Sam, « You're even. ».
 
 **Ajout et édition**
 - Étant donné l'écran d'ajout, quand le montant est vide ou à zéro, alors `SAVE` est inactif.
@@ -205,8 +205,8 @@ Identique à Shopping List (spec 6.4) : à l'ouverture et au retour au premier p
 
 ## 11. Questions ouvertes
 
-- Saisie du montant : clavier LP3 embarqué en mode numérique ou pavé propre au tool (Gauthier, après essai en S2).
-- Libellé d'une dépense sans libellé : « Expense » ou la date seule (Gauthier, S2).
+Tranchées le 20 décembre 2026 : pavé numérique de Subscriptions pour le montant, « Expense » pour une dépense sans libellé.
+
 - Faut-il masquer les entrées antérieures au dernier remboursement soldant la balance (backlog) ?
 
 ## 12. Stories
