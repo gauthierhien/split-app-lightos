@@ -4,6 +4,8 @@ Tool Light Phone III pour partager les dépenses d'un couple : un seul groupe de
 
 Principe : esprit LightOS, l'essentiel bien fait, rien de superflu. Un Tricount réduit à deux personnes.
 
+Linear : projet « Split App LightOS » (P-GAU-34), stories GAU-655 (S0) à GAU-660 (S5).
+
 Origine : le draft iOS `gauthierhien/split-app` (SwiftUI, Core Data, CloudKit, jamais publié), qui avait déjà ce modèle à deux : « me » et « partner », balance = (payé par moi - payé par l'autre) / 2. Le partage reprend celui de Shopping List 1.1.1 (`~/Projects/shoppinglist-app-lightos`, spec section 6) : même relais, même chiffrement, même appairage par QR. Seule la fusion change.
 
 Spec rédigée le 20 décembre 2026 à partir du plan validé par Gauthier le même jour.

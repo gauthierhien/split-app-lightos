@@ -4,7 +4,7 @@ This repo is a clone of [lightphone/light-sdk](https://github.com/lightphone/lig
 
 Naming: "split" for everything internal (folder, repo, package, data folder, relay), "Split" for everything the user sees.
 
-Spec: `spec.md` (French). Origin: the unreleased iOS draft `gauthierhien/split-app`. Sharing is copied from `~/Projects/shoppinglist-app-lightos` (`tool/.../share/`, the Sharing screens and `relay/`): copy, rename, keep the behaviour; only the merge (`logic/Sync.kt`) is new.
+Spec: `spec.md` (French). Linear project: "Split App LightOS" (P-GAU-34), stories GAU-655..660. Origin: the unreleased iOS draft `gauthierhien/split-app`. Sharing is copied from `~/Projects/shoppinglist-app-lightos` (`tool/.../share/`, the Sharing screens and `relay/`): copy, rename, keep the behaviour; only the merge (`logic/Sync.kt`) is new.
 
 Conventions inherited from Countdowns, Trails, Babylog, Subscriptions, To-do and Shopping List: command line only (no Android Studio), emulator AVD `LP3`, phone install with `tool/scripts/upload_tool.py` and the git-excluded `device/` keys, LightOS components first, bar labels in CAPS, no long-press, no swipe actions, no animation, scroll wheel left to the system, plain JVM tests with `kotlin.test`, UI in US English only. Never use the em-dash character.
 
