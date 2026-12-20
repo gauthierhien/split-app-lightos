@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import com.gauthierhien.split.SplitApp
 import com.gauthierhien.split.logic.Money
 import com.gauthierhien.split.model.Person
+import com.gauthierhien.split.share.ShareStatus
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.textentry.LightTextEditResult
@@ -20,7 +21,7 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
 import java.util.Currency
 import java.util.Locale
 
-/** The gear of the feed (spec 6.4): the two names and the currency. Sharing comes in S3. */
+/** The gear of the feed (spec 6.4): the two names, the currency, and sharing with the other phone. */
 class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, AppViewModel<Unit>>(sealedActivity) {
     @Suppress("UNCHECKED_CAST")
     override val viewModelClass = AppViewModel::class.java as Class<AppViewModel<Unit>>
@@ -32,6 +33,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Ap
     override fun Content() {
         val data by repo.data.collectAsState()
         val me by viewModel.app.identity.me.collectAsState()
+        val sharing by viewModel.app.sharing.status.collectAsState()
         Scaffold {
             LightTopBar(
                 leftButton = LightBarButton.LightIcon(icon = LightIcons.BACK, contentDescription = "Back", onClick = { goBack() }),
@@ -42,6 +44,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Ap
                     NameField("Me", me, data.name(me))
                     NameField("Other", me.other, data.name(me.other))
                     ValueField("Currency", data.currency) { pickCurrency(data.currency) }
+                    ValueField("Sharing", if (sharing is ShareStatus.Off) "Off" else "On") { navigateTo({ ShareScreen(it) }) }
                 }
             }
         }

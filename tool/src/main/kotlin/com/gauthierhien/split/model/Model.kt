@@ -90,3 +90,17 @@ data class SplitData(
         val DEFAULT_PEOPLE = listOf(PersonInfo(Person.A, "Me"), PersonInfo(Person.B, "Other"))
     }
 }
+
+/**
+ * Entry ids: 96 random bits in base64url (16 characters). Short, because they are most of what
+ * the relay stores, and still far from any collision between two phones. Older ids of any form
+ * stay valid.
+ */
+object Ids {
+    private val random = java.security.SecureRandom()
+
+    fun random(): String {
+        val bytes = ByteArray(12).also(random::nextBytes)
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    }
+}

@@ -150,8 +150,9 @@ Dossier `relay/`, copié de Shopping List : Worker `split-relay` en TypeScript, 
 
 ### 7.3 Appairage et identité
 
-- Code `split://v1?id=…&k=…` (identifiant de 16 octets, clé AES-256 de 32 octets, base64url), affiché en QR (zxing core), lu avec `LightQrCodeScanner`.
-- Le téléphone qui affiche le code garde son `me`. Celui qui scanne prend l'autre identité : s'il était `a`, ses entrées locales sont réécrites (`a` et `b` échangés) avant la fusion, et ses noms locaux sont remplacés par ceux du groupe. Rien n'est perdu.
+- Code `split://v1?id=…&k=…&p=a` (identifiant de 16 octets, clé AES-256 de 32 octets, base64url ; `p` dit qui affiche le code, `a` si absent), affiché en QR (zxing core), lu avec `LightQrCodeScanner`.
+- Le téléphone qui affiche le code garde son `me`. Celui qui scanne devient l'autre personne (`p` inversé) : s'il était la même personne, ses entrées locales changent de côté (`a` et `b` échangés) avant la fusion, pour que « j'ai payé » reste vrai. Ses noms reviennent aux valeurs par défaut et sa devise est datée à 0 : ceux du groupe gagnent. Aucune dépense n'est perdue. (Décision S3, 20 décembre : garder les noms échangés à la date 0 les mettait à égalité avec les noms par défaut du groupe, et les deux pouvaient finir en « Other ».)
+- Code illisible, mauvaise clé ou groupe inconnu : rien ne change sur le téléphone qui scanne, ni son identité ni ses entrées.
 - Écran Sharing, états, `SHOW CODE` / `SCAN` / `STOP` et leurs textes : comme Shopping List, « list » remplacé par « expenses ». STOP arrête le partage sur les deux téléphones ; chacun garde sa copie.
 - Permissions : `INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`.
 
@@ -192,7 +193,7 @@ Identique à Shopping List (spec 6.4) : à l'ouverture et au retour au premier p
 - Caméra refusée : SCAN affiche « Camera access is needed to scan a code. ».
 - Code illisible ou d'une autre app : refusé avec un message, données locales intactes.
 - Libellé ou nom très long : tronqué à l'affichage sur une ligne.
-- Flux long (plusieurs centaines d'entrées) : défilement fluide ; le blob compressé tient dans 64 Kio jusqu'à environ 2 000 entrées, à vérifier en S3.
+- Flux long (plusieurs centaines d'entrées) : défilement fluide. Le blob tient dans 64 Kio : 2 000 entrées font environ 52 Ko (mesuré en S3, `BlobSizeTest`), grâce à des identifiants de 96 bits (16 caractères) et aux champs par défaut omis sur le relais.
 - Deux téléphones qui se croient tous deux `a` (appairage par copie de DataStore en test) : à éviter, la balance serait inversée sur l'un.
 - Accessibilité : contraste et tailles de cible des composants LightOS, pas de couleur porteuse de sens.
 
