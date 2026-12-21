@@ -21,6 +21,7 @@ import com.gauthierhien.split.model.Entry
 import com.gauthierhien.split.model.Kind
 import com.gauthierhien.split.model.Person
 import com.gauthierhien.split.model.SplitData
+import com.gauthierhien.split.share.ShareStatus
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
@@ -48,9 +49,20 @@ class FeedScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, AppVie
     override val viewModelClass = AppViewModel::class.java as Class<AppViewModel<Unit>>
     override fun createViewModel() = AppViewModel<Unit>(SplitApp.get(lightContext))
 
+    /** Opening the tool or coming back to it catches up with the other phone (spec 7.4). */
+    override fun willShow() {
+        viewModel.app.sync.onOpen()
+    }
+
+    override fun onAppPause() {
+        viewModel.app.sharing.dismissStoppedNote()
+    }
+
     @Composable
     override fun Content() {
         val data by viewModel.app.repo.data.collectAsState()
+        val share by viewModel.app.sharing.status.collectAsState()
+        val stoppedElsewhere by viewModel.app.sharing.stoppedElsewhere.collectAsState()
         val me by viewModel.app.identity.me.collectAsState()
         val feed = Entries.feed(data)
         val settlement = Balance.settlement(data.entries)
@@ -59,6 +71,14 @@ class FeedScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, AppVie
             LightTopBar(center = LightTopBarCenter.Text("Split"))
 
             ScrollColumn(Modifier.weight(1f)) {
+                (if (stoppedElsewhere) "Sharing was stopped on the other phone." else shareNotice(share))?.let {
+                    LightText(
+                        text = it,
+                        variant = LightTextVariant.Fine,
+                        lighten = true,
+                        modifier = Modifier.padding(top = 0.5f.gridUnitsAsDp()),
+                    )
+                }
                 LightText(
                     text = Balance.sentence(data, me),
                     variant = LightTextVariant.Heading,
@@ -132,6 +152,18 @@ class FeedScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, AppVie
     }
 
     private companion object {
+        /** One quiet line when sharing hit a problem; nothing when all is well or not sharing. */
+        fun shareNotice(status: ShareStatus): String? {
+            val on = status as? ShareStatus.On ?: return null
+            return when (on.problem) {
+                null -> null
+                ShareStatus.Problem.Offline ->
+                    if (on.pending) "Offline. Your changes will be shared later." else "Offline. The expenses may not be up to date."
+                ShareStatus.Problem.Unavailable -> "Sharing is unavailable right now."
+                ShareStatus.Problem.Gone -> "Sharing stopped working. See Settings."
+            }
+        }
+
         /** "Dec 20", or "Dec 20, 2025" outside the current year. */
         fun shortDate(iso: String): String {
             val date = runCatching { LocalDate.parse(iso) }.getOrNull() ?: return iso

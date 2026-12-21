@@ -3,13 +3,14 @@ package com.gauthierhien.split.store
 import com.gauthierhien.split.logic.Draft
 import com.gauthierhien.split.logic.Entries
 import com.gauthierhien.split.logic.Money
+import com.gauthierhien.split.logic.Sync
 import com.gauthierhien.split.model.Entry
+import com.gauthierhien.split.model.Ids
 import com.gauthierhien.split.model.Person
 import com.gauthierhien.split.model.PersonInfo
 import com.gauthierhien.split.model.SplitData
 import com.gauthierhien.split.model.Tombstone
 import java.time.Instant
-import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +32,7 @@ interface FileIo {
 class Repository(
     private val io: FileIo,
     private val clock: () -> Instant = Instant::now,
-    private val newId: () -> String = { UUID.randomUUID().toString() },
+    private val newId: () -> String = Ids::random,
 ) {
     private val _data = MutableStateFlow(load())
 
@@ -111,6 +112,31 @@ class Repository(
         return true
     }
 
+    /**
+     * Folds the other phone's state into this one (spec 7.1), without dating anything: the merged
+     * state is what both phones converge to. Returns the merged state.
+     */
+    @Synchronized
+    fun mergeRemote(remote: SplitData): SplitData {
+        val merged = Sync.purge(Sync.merge(_data.value, remote), clock().toEpochMilli())
+        if (merged != _data.value) save(merged)
+        return merged
+    }
+
+    /**
+     * Before joining a group (spec 7.3): [swap] moves this phone's own entries to the other side
+     * when it was the person the code belongs to, and its names and currency give way to the
+     * group's: the names go back to the defaults, the same on both phones, and the currency's date
+     * is reset, so the group's always win the merge. (Swapped names kept at date 0 would tie with
+     * the group's defaults and could end up as "Other" twice.)
+     */
+    @Synchronized
+    fun prepareJoin(swap: Boolean) {
+        val data = _data.value.let { if (swap) Sync.swapPeople(it) else it }
+        val next = data.copy(people = SplitData.DEFAULT_PEOPLE, currencyAt = 0)
+        if (next != _data.value) save(next)
+    }
+
     /** Rereads the file, e.g. after the Tool Manager restored a backup. */
     @Synchronized
     fun reload() {
@@ -154,20 +180,18 @@ class Repository(
             if (info != null && name != null) info.copy(name = name) else SplitData.DEFAULT_PEOPLE.first { it.id == p }
         }
         val currency = data.currency.takeIf(Money::isSupported) ?: SplitData.DEFAULT_CURRENCY
-        val cutoff = clock().toEpochMilli() - TOMBSTONE_DAYS * DAY_MS
         val highest = (entries.map { it.updatedAt } + data.deleted.map { it.deletedAt } + people.map { it.nameAt } + data.currencyAt + data.clock).max()
-        return data.copy(
+        val repaired = data.copy(
             people = people, currency = currency, entries = entries,
-            deleted = data.deleted.filter { it.deletedAt >= cutoff }.distinctBy { it.id },
-            clock = highest,
+            deleted = data.deleted.distinctBy { it.id }, clock = highest,
         )
+        return Sync.purge(repaired, clock().toEpochMilli(), TOMBSTONE_DAYS)
     }
 
     companion object {
         const val DIR = "split"
         const val FILE = "$DIR/data.json"
         const val TOMBSTONE_DAYS = 30L
-        private const val DAY_MS = 86_400_000L
 
         val json = Json {
             ignoreUnknownKeys = true
@@ -176,7 +200,11 @@ class Repository(
             encodeDefaults = true
         }
 
-        /** The same format on one line, for what goes to the relay (S3). */
-        val compactJson = Json(json) { prettyPrint = false }
+        /**
+         * What goes to the relay: one line, and without the fields left at their default (a 50/50
+         * expense with no label), which both phones read back the same. 2,000 entries fit the
+         * relay's 64 KiB this way.
+         */
+        val compactJson = Json(json) { prettyPrint = false; encodeDefaults = false }
     }
 }
