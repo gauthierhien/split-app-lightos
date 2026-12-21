@@ -54,3 +54,6 @@ __pycache__/
 
 ### Signing keys ###
 /signer/keys/
+
+# LP3 developer key (never committed)
+device/
