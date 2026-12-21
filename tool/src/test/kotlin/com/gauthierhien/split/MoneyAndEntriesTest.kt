@@ -76,3 +76,22 @@ class MoneyAndEntriesTest {
         assertEquals(Entry.MAX_LABEL, Entries.validate(ok.copy(label = "x".repeat(100)))!!.label.length)
     }
 }
+
+class AmountEntryTest {
+    private fun typed(keys: String) = keys.fold(com.gauthierhien.split.logic.AmountEntry()) { e, k -> if (k == '<') e.erase() else e.type(k) }
+
+    @Test
+    fun typesLikeTheSubscriptionsKeypad() {
+        assertEquals("12.5", typed("12.5").text)
+        assertEquals("0.07", typed(".07").text)
+        assertEquals("12.34", typed("12.345").text)
+        assertEquals("123456", typed("1234567").text)
+        assertEquals("7", typed("07").text)
+        assertEquals("1.", typed("1..").text)
+        assertEquals("1", typed("12<").text)
+        assertEquals(1250L, typed("12.5").cents)
+        assertNull(typed("0.0").cents)
+        assertNull(typed("").cents)
+        assertEquals(99_999_999L, typed("999999.99").cents)
+    }
+}
