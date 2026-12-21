@@ -179,7 +179,7 @@ class EntryScreen(sealedActivity: SealedLightActivity, private val id: String?, 
     }
 
     private companion object {
-        fun who(data: SplitData, person: Person, me: Person) = if (person == me) "You" else data.name(person)
+        fun who(data: SplitData, person: Person, me: Person) = if (person == me) "You" else data.nameFor(person, me)
 
         fun longDate(date: LocalDate): String = when (date) {
             LocalDate.now() -> "Today"

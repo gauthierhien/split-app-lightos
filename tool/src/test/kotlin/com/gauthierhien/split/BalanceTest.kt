@@ -18,7 +18,7 @@ class BalanceTest {
         Entry("e${++n}", kind, "", cents, payer, if (kind == Kind.TRANSFER) Split.FULL else split, "2026-12-20")
 
     private fun data(vararg entries: Entry) = SplitData(
-        people = listOf(PersonInfo(Person.A, "Alex"), PersonInfo(Person.B, "Sam")),
+        people = listOf(PersonInfo(Person.A, "Alex", 1), PersonInfo(Person.B, "Sam", 1)),
         entries = entries.toList(),
     )
 

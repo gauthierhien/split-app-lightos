@@ -1,0 +1,16 @@
+// Relay for the Split LightOS tool. Workers Free plan: no card, no custom domain.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "split-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // No request or content logs are kept.
+  "observability": { "enabled": false },
+  "durable_objects": {
+    "bindings": [{ "name": "LISTS", "class_name": "SharedList" }]
+  },
+  // SQLite-backed Durable Objects are the ones the free plan allows.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SharedList"] }]
+}

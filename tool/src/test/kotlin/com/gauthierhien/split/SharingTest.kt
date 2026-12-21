@@ -207,6 +207,23 @@ class SharingTest {
     }
 
     @Test
+    fun unsetNamesReadFromEachPhonesSide() = runBlocking<Unit> {
+        val relay = FakeRelay()
+        val a = SharingPhone("a", relay)
+        val b = SharingPhone("b", relay)
+        a.repo.add(expense("Dinner", Person.A, 4000))
+        b.sharing.join(a.sharing.start())
+        assertEquals("Other owes you €20.00", a.balance())
+        assertEquals("You owe Other €20.00", b.balance())
+        // Once B names itself, A reads that name.
+        b.later(); b.repo.rename(Person.B, "Sam")
+        b.sharing.sync(pull = false)
+        a.sharing.sync()
+        assertEquals("Sam owes you €20.00", a.balance())
+        assertEquals("You owe Other €20.00", b.balance())
+    }
+
+    @Test
     fun aScannerThatIsAlreadyTheOtherPersonKeepsItsSide() = runBlocking<Unit> {
         val relay = FakeRelay()
         val a = SharingPhone("a", relay)

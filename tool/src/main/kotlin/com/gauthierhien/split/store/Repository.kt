@@ -91,7 +91,8 @@ class Repository(
     fun rename(person: Person, name: String): Boolean {
         val clean = Entries.clean(name, SplitData.MAX_NAME) ?: return false
         val data = _data.value
-        if (data.name(person) == clean) return true
+        val current = data.people.firstOrNull { it.id == person }
+        if (current != null && current.nameAt > 0 && current.name == clean) return true
         val at = tick(data)
         val people = Person.entries.map { p ->
             if (p == person) PersonInfo(p, clean, at)

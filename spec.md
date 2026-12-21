@@ -63,7 +63,7 @@ Plus tard (backlog) : export texte du flux, archivage des entrées antérieures 
 
 1. Téléphone A : Settings > Sharing > `SHOW CODE`.
 2. Téléphone B : Settings > Sharing > `SCAN`, scan du QR.
-3. B devient l'autre personne de A : ses entrées locales sont fusionnées, les noms de A s'appliquent (B voit « Me » et « Other » inversés).
+3. B devient l'autre personne de A : ses entrées locales sont fusionnées, les noms de A s'appliquent. Un nom que personne n'a réglé se lit du côté de chaque téléphone : « Me » pour soi, « Other » pour l'autre (décision S4, 20 décembre : sinon B lisait « You owe Me »).
 
 ## 4. Modèle de données
 
@@ -111,7 +111,7 @@ Composants natifs du SDK en priorité (`LightTopBar`, `LightBottomBar`, `LightTe
 
 ### 6.1 Flux (écran initial)
 
-- `LightTopBar` : « Split ». Les noms valent « Me » et « Other » tant qu'on ne les a pas réglés.
+- `LightTopBar` : « Split ». Les noms valent « Me » et « Other » tant qu'on ne les a pas réglés, vus du téléphone qui les affiche (`SplitData.nameFor`).
 - En tête, la balance en grand (règle 6), ou « You're even. ».
 - Une ligne par entrée : libellé et montant ; en dessous en gris, la date courte et « You paid, 50/50 », « Alex paid, for you », « You repaid Alex ». Toucher ouvre l'édition.
 - `LightBottomBar` : engrenage (`SETTINGS`) à gauche, `SETTLE` au centre (règle 7), `+` à droite.
@@ -146,7 +146,7 @@ Repris de Shopping List 1.1.1, spec section 6 : relais Cloudflare gratuit, chiff
 
 ### 7.2 Relais
 
-Dossier `relay/`, copié de Shopping List : Worker `split-relay` en TypeScript, un Durable Object SQLite par groupe, plan Workers Free. Même API (`GET`, `PUT` avec `If-Match` et 409, `DELETE` avec trace de 180 jours et 410), même jeton HMAC, mêmes limites (blob de 64 Kio, 60 requêtes par minute et 2 000 par jour et par groupe, suppression après 180 jours sans écriture). Seul le texte de `/` change. Déploiement sur le compte Cloudflare de Gauthier.
+Dossier `relay/`, copié de Shopping List : Worker `split-relay` en TypeScript, un Durable Object SQLite par groupe, plan Workers Free. Même API (`GET`, `PUT` avec `If-Match` et 409, `DELETE` avec trace de 180 jours et 410), même jeton HMAC, mêmes limites (blob de 64 Kio, 60 requêtes par minute et 2 000 par jour et par groupe, suppression après 180 jours sans écriture). Seul le texte de `/` change ; les chemins restent `/v1/lists/…` (le code du tool est une copie). Déployé le 20 décembre sur le compte Cloudflare de Gauthier (le même que Shopping List) : `https://split-relay.shoppinglist-relay.workers.dev`.
 
 ### 7.3 Appairage et identité
 

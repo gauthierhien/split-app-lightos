@@ -52,7 +52,7 @@ class MoneyAndEntriesTest {
 
     @Test
     fun describesEachEntry() {
-        val d = SplitData(people = listOf(PersonInfo(Person.A, "Alex"), PersonInfo(Person.B, "Sam")))
+        val d = SplitData(people = listOf(PersonInfo(Person.A, "Alex", 1), PersonInfo(Person.B, "Sam", 1)))
         fun entry(payer: Person, split: Split = Split.HALF, kind: Kind = Kind.EXPENSE, label: String = "") =
             Entry("x", kind, label, 100, payer, split, "2026-12-20")
         assertEquals("Expense", Entries.title(entry(Person.A)))

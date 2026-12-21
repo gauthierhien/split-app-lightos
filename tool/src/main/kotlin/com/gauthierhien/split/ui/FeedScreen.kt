@@ -90,7 +90,7 @@ class FeedScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, AppVie
                         variant = LightTextVariant.Copy,
                         modifier = Modifier.padding(top = 1f.gridUnitsAsDp()),
                     )
-                    if (data.people == SplitData.DEFAULT_PEOPLE) {
+                    if (data.people.all { it.nameAt == 0L }) {
                         LightText(text = "Set your names in Settings.", variant = LightTextVariant.Copy, lighten = true)
                     }
                 }

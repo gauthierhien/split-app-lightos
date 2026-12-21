@@ -36,7 +36,7 @@ object Balance {
         val state = of(data.entries)
         val debtor = state.debtor ?: return "You're even."
         val amount = Money.format(state.cents, data.currency)
-        return if (debtor == me) "You owe ${data.name(me.other)} $amount" else "${data.name(debtor)} owes you $amount"
+        return if (debtor == me) "You owe ${data.nameFor(me.other, me)} $amount" else "${data.nameFor(debtor, me)} owes you $amount"
     }
 
     /** What SETTLE proposes (rule 7): the debtor repays the amount shown, or null when even. */
