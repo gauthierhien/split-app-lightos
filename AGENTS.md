@@ -2,6 +2,8 @@
 
 This repo is a clone of [lightphone/light-sdk](https://github.com/lightphone/light-sdk) (remote `upstream`, SDK 0.4.7). The tool lives only in `tool/` (`com.gauthierhien.split`, label "Split"); everything else is the SDK and stays untouched so `git pull upstream main` keeps working. Always pass `-R gauthierhien/split-app-lightos` to `gh` (plain `gh` resolves to upstream). Commits use code@hien.design (repo-local git config). The Release and Release Preview workflows are deleted (they need Light's secrets); keep them deleted on upstream merges.
 
+`README.md` (with `screenshots/`) presents the tool and is ours: keep our version on upstream merges.
+
 Naming: "split" for everything internal (folder, repo, package, data folder, relay), "Split" for everything the user sees.
 
 Spec: `spec.md` (French). Linear project: "Split App LightOS" (P-GAU-34), stories GAU-655..660. Origin: the unreleased iOS draft `gauthierhien/split-app`. Sharing is copied from `~/Projects/shoppinglist-app-lightos` (`tool/.../share/`, the Sharing screens and `relay/`): copy, rename, keep the behaviour; only the merge (`logic/Sync.kt`) is new.
